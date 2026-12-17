@@ -1,0 +1,15 @@
+{
+  "name": "የኢትዮጵያ ካላንደር",
+  "short_name": "ኢትዮ ካላንደር",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e7ece8",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "ethio.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

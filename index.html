@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>የኢትዮጵያ ካላንደር | Demo by Habtamu Eshete</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="ethio.png" />
+  <link rel="apple-touch-icon" href="ethio.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="teal" data-soft-tint="true">
+  <!-- First-Load Demo Splash / Gate Screen -->
+  <div id="demoSplash" class="demo-splash" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+    <div class="demo-card">
+      <div class="demo-badge-row">
+        <span class="demo-pill">DEMO EDITION v5.0 • 100% OFFLINE ETHIOPIAN CALENDAR</span>
+      </div>
+
+      <!-- Logo Icon using ethio.png (with SVG fallback if file is not placed yet) -->
+      <div class="demo-icon-wrap" aria-hidden="true">
+        <img
+          id="brandLogoImg"
+          src="ethio.png"
+          alt="Ethio Calendar Logo"
+          class="demo-logo-img"
+          onerror="this.classList.add('is-hidden'); document.getElementById('fallbackLogoSvg').classList.remove('is-hidden');"
+        />
+        <svg id="fallbackLogoSvg" class="demo-svg-icon is-hidden" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="84" height="84" rx="22" fill="url(#demoGrad)" />
+          <rect x="20" y="24" width="56" height="50" rx="10" fill="#ffffff" fill-opacity="0.96" />
+          <path d="M20 36H76" stroke="#0f766e" stroke-width="3" />
+          <circle cx="33" cy="19" r="4" fill="#fde047" />
+          <circle cx="63" cy="19" r="4" fill="#fde047" />
+          <text x="48" y="59" text-anchor="middle" fill="#0f766e" font-size="22" font-weight="800" font-family="sans-serif">፲፫</text>
+          <defs>
+            <linearGradient id="demoGrad" x1="6" y1="6" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#0f766e" />
+              <stop offset="1" stop-color="#1d4ed8" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <h1 id="demoTitle" class="demo-title">የኢትዮጵያ ካላንደር — Demo</h1>
+      <p class="demo-subtitle">
+        Ethiopian Languages • Soft &amp; Dim Brightness • Age • Time • Month • Notifications • Offline Weather
+      </p>
+
+      <div class="dev-info-box">
+        <div class="dev-row">
+          <span class="dev-label">Developer:</span>
+          <span class="dev-value">Habtamu Eshete</span>
+        </div>
+        <div class="dev-row">
+          <span class="dev-label">Student ID:</span>
+          <span class="dev-value">00666/17</span>
+        </div>
+        <div class="dev-row">
+          <span class="dev-label">Section:</span>
+          <span class="dev-value">Section 2</span>
+        </div>
+        <div class="dev-row">
+          <span class="dev-label">Offline Mode:</span>
+          <span class="dev-value">Ready (No Internet Required)</span>
+        </div>
+      </div>
+
+      <div class="demo-splash-actions">
+        <button
+          id="enterCalendarBtn"
+          type="button"
+          class="enter-btn"
+          onclick="document.getElementById('demoSplash').classList.add('is-hidden'); document.getElementById('mainApp').classList.remove('is-hidden'); window.scrollTo(0, 0);"
+        >
+          ካላንደር (Open Calendar) →
+        </button>
+        <button id="splashRunDemoBtn" type="button" class="secondary-demo-btn">
+          ▶ ዲሞ አስመስል (Run Live Demo)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Soft / Dimmed Eye-Comfort Overlay -->
+  <div id="dimOverlay" class="dim-overlay" aria-hidden="true"></div>
+
+  <!-- Main Calendar Application -->
+  <main id="mainApp" class="app-container is-hidden">
+    <header class="calendar-header">
+      <div class="brand-left">
+        <div class="top-tags-row">
+          <img
+            src="ethio.png"
+            alt="ethio.png"
+            class="header-mini-logo"
+            onerror="this.style.display='none'"
+          />
+          <button id="reopenDemoBtn" type="button" class="demo-chip-btn" title="Open Demo Info &amp; Function">
+            <span class="mini-icon">◈</span>
+            <span>Demo • Habtamu Eshete (00666/17 • Sec 2)</span>
+          </button>
+          <button id="goToCalendarBtn" type="button" class="calendar-jump-chip" title="Go to Calendar">
+            📅 ካላንደር
+          </button>
+          <span class="offline-badge">● 100% Offline</span>
+          <span id="demoStatusBadge" class="demo-mode-badge is-hidden">DEMO MODE ACTIVE</span>
+        </div>
+        <h1 id="monthTitle">ታኅሣሥ 2019 ዓ.ም</h1>
+        <p id="gregorianRange" class="subtitle">Loading...</p>
+      </div>
+
+      <div class="header-right-actions">
+        <div class="live-time-box" aria-live="polite">
+          <span id="liveClockDisplay" class="clock-text">00:00:00</span>
+          <span id="ethHourDisplay" class="eth-clock-sub">የኢትዮጵያ ሰዓት</span>
+        </div>
+
+        <div class="month-jump-box">
+          <label for="quickMonthSelect" class="sr-only">ወር ምረጥ</label>
+          <select id="quickMonthSelect" title="ወደ ወር ሂድ"></select>
+          <input type="number" id="quickYearInput" min="1" max="9999" title="ዓመተ ምሕረት" />
+        </div>
+
+        <div class="nav-controls">
+          <button id="prevMonthBtn" type="button">← የቀደመው</button>
+          <button id="todayBtn" type="button" class="today-btn">ዛሬ</button>
+          <button id="nextMonthBtn" type="button">ቀጣዩ →</button>
+        </div>
+
+        <button id="openSettingsBtn" type="button" class="settings-trigger-btn">
+          ⚙ ሴቲንግ (Settings)
+        </button>
+      </div>
+    </header>
+
+    <!-- Calendar Section -->
+    <section id="calendarSection" class="calendar-card" aria-label="Ethiopian Monthly Calendar">
+      <div class="calendar-section-top">
+        <h2 class="section-heading">📅 ካላንደር (Monthly Grid)</h2>
+        <button id="focusCalendarBtn" type="button" class="mini-cal-btn">ዛሬን በካላንደር አሳይ</button>
+      </div>
+
+      <div class="weekdays-row">
+        <div>እሁድ</div>
+        <div>ሰኞ</div>
+        <div>ማክሰኞ</div>
+        <div>ረቡዕ</div>
+        <div>ሐሙስ</div>
+        <div>ዓርብ</div>
+        <div>ቅዳሜ</div>
+      </div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+
+      <div class="legend-bar">
+        <span class="legend-item"><span class="dot christian-dot"></span> የክርስትና በዓላት / አጽዋማት</span>
+        <span class="legend-item"><span class="dot muslim-dot"></span> የሙስሊም በዓላት</span>
+        <span class="legend-item"><span class="dot note-dot"></span> ማስታወሻ ያለው ቀን</span>
+        <span class="legend-item"><span class="dot today-dot"></span> ዛሬ</span>
+      </div>
+    </section>
+
+    <!-- Brightness, Color, Language & Weather Strip (Placed below Calendar) -->
+    <section id="visualWeatherStrip" class="utility-strip" aria-label="Brightness, Color, Language and Weather">
+      <div class="strip-card">
+        <div class="strip-title">💡 ብሩህነት (ድምቅ &amp; ፈዘዝ ያለ) &amp; ቀለም</div>
+        <div class="brightness-row">
+          <span id="brightnessLabel">78%</span>
+          <input type="range" id="brightnessRange" min="35" max="125" value="78" />
+          <button type="button" id="softDimPresetBtn" class="tiny-btn">ፈዘዝ (70%)</button>
+          <button type="button" id="brightPresetBtn" class="tiny-btn">ድምቅ (115%)</button>
+          <button type="button" id="resetBrightnessBtn" class="tiny-btn">ዳግም</button>
+        </div>
+        <div class="color-swatches" role="group" aria-label="Color Theme">
+          <button type="button" class="swatch-btn active" data-theme="teal" title="Teal">Teal</button>
+          <button type="button" class="swatch-btn" data-theme="blue" title="Blue">Blue</button>
+          <button type="button" class="swatch-btn" data-theme="amber" title="Amber">Amber</button>
+          <button type="button" class="swatch-btn" data-theme="rose" title="Rose">Rose</button>
+          <button type="button" class="swatch-btn" data-theme="emerald" title="Emerald">Emerald</button>
+        </div>
+      </div>
+
+      <div class="strip-card">
+        <div class="strip-title">🌍 የኢትዮጵያ ቋንቋዎች &amp; እንግሊዝኛ</div>
+        <div class="lang-row">
+          <select id="ethLanguageSelect" aria-label="Ethiopian Languages"></select>
+          <span id="activeLangBadge" class="lang-pill">አማርኛ</span>
+        </div>
+        <p id="ethLanguagesListText" class="lang-list-note"></p>
+      </div>
+
+      <div class="strip-card">
+        <div class="strip-title">🌤 የአየር ሁኔታ (Offline Weather)</div>
+        <div class="weather-row">
+          <select id="weatherCitySelect" aria-label="City Weather">
+            <option value="Gondar">ጎንደር (Gondar)</option>
+            <option value="Addis Ababa">አዲስ አበባ (Addis Ababa)</option>
+            <option value="Bahir Dar">ባሕር ዳር (Bahir Dar)</option>
+            <option value="Mekelle">መቀሌ (Mekelle)</option>
+            <option value="Hawassa">ሐዋሳ (Hawassa)</option>
+            <option value="Dire Dawa">ድሬዳዋ (Dire Dawa)</option>
+            <option value="Jimma">ጅማ (Jimma)</option>
+            <option value="Arba Minch">አርባ ምንጭ (Arba Minch)</option>
+            <option value="Jijiga">ጅጅጋ (Jijiga)</option>
+            <option value="Assosa">አሶሳ (Assosa)</option>
+          </select>
+          <button type="button" id="refreshWeatherBtn" class="tiny-btn">↻ አድስ</button>
+        </div>
+        <div id="weatherDisplay" class="weather-info">
+          <strong id="weatherTemp">--°C</strong> • <span id="weatherDesc">በመዘጋጀት ላይ...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Age Calculator & Notifications Row -->
+    <section id="ageAndNotifySection" class="two-col-section" aria-label="Age Calculator and Notifications">
+      <div id="ageCalculatorCard" class="feature-card">
+        <h2>🎂 የዕድሜ ማስያ (Age Calculator)</h2>
+        <p class="subtitle">የትውልድ ቀን አስገብተው ዕድሜዎን በኢትዮጵያና በግሪጎሪያን ያስሉ</p>
+
+        <div class="age-inputs">
+          <div class="age-field">
+            <label for="birthEtYear">ዓ.ም</label>
+            <input type="number" id="birthEtYear" min="1900" max="2030" placeholder="1998" />
+          </div>
+          <div class="age-field">
+            <label for="birthEtMonth">ወር</label>
+            <select id="birthEtMonth"></select>
+          </div>
+          <div class="age-field">
+            <label for="birthEtDay">ቀን</label>
+            <input type="number" id="birthEtDay" min="1" max="30" placeholder="15" />
+          </div>
+          <button type="button" id="calculateAgeBtn" class="today-btn">ዕድሜ አስላ</button>
+        </div>
+
+        <div id="ageResultBox" class="age-result-box">
+          <div id="ageMainText" class="age-main">የትውልድ ቀን ይምረጡ እና «ዕድሜ አስላ» ይጫኑ።</div>
+          <div id="ageSubText" class="age-sub"></div>
+        </div>
+      </div>
+
+      <div id="notificationsCard" class="feature-card">
+        <div class="card-head-flex">
+          <h2>🔔 ማሳወቂያ &amp; ማስታወሻ (Notifications)</h2>
+          <button type="button" id="requestBrowserNotifyBtn" class="tiny-btn">የስልክ/ብራውዘር ፈቃድ</button>
+        </div>
+        <p id="notifyPermissionStatus" class="subtitle">ሁኔታ፡ Offline Local Reminders Ready</p>
+
+        <div class="notify-add-row">
+          <input type="text" id="notifyTitleInput" placeholder="የማስታወቂያ ርዕስ (ምሳሌ፡ የክፍል ፈተና)..." />
+          <input type="date" id="notifyDateInput" />
+          <button type="button" id="addNotifyBtn" class="today-btn">ጨምር</button>
+        </div>
+
+        <ul id="notificationsList" class="notify-list"></ul>
+      </div>
+    </section>
+
+    <!-- Date Converter Section -->
+    <section id="converterSection" class="converter-card" aria-label="Date Converter">
+      <h2>የቀን መቀየሪያ (Date Converter)</h2>
+      <div class="converter-grid">
+        <div class="converter-box">
+          <h3>ግሪጎሪያን → ኢትዮጵያዊ</h3>
+          <div class="input-group">
+            <input type="date" id="gcDateInput" />
+            <button id="convertToEtBtn" type="button">ቀይር</button>
+          </div>
+          <p id="etResult" class="result-text">—</p>
+        </div>
+
+        <div class="converter-box">
+          <h3>ኢትዮጵያዊ → ግሪጎሪያን</h3>
+          <div class="input-group">
+            <input type="number" id="etYearInput" min="1" max="9999" placeholder="ዓ.ም" />
+            <select id="etMonthSelect"></select>
+            <input type="number" id="etDayInput" min="1" max="30" placeholder="ቀን" />
+            <button id="convertToGcBtn" type="button">ቀይር</button>
+          </div>
+          <p id="gcResult" class="result-text">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Movable Fasts & Feasts Panel -->
+    <section id="bahreSection" class="bahre-card" aria-label="Movable Fasts and Feasts">
+      <div class="bahre-header">
+        <div>
+          <h2>የአጽዋማትና የበዓላት ዝርዝር (Fasts &amp; Feasts)</h2>
+          <p class="subtitle">የተንቀሳቃሽ አጽዋማትና በዓላት ቀናት እና የቀን ቆጠራ</p>
+        </div>
+        <div class="bahre-header-right">
+          <button id="bahreToCalendarBtn" type="button" class="mini-cal-btn">📅 ካላንደር</button>
+          <span id="bahreYearBadge" class="bahre-badge">ዓ.ም</span>
+        </div>
+      </div>
+
+      <div class="bahre-toolbar">
+        <input
+          type="text"
+          id="bahreSearchInput"
+          class="bahre-search"
+          placeholder="በዓል ወይም ጾም ፈልግ (ምሳሌ፡ ፋሲካ፣ ጾም)..."
+        />
+        <div class="bh-filter-pills">
+          <button type="button" class="bh-kind-btn active" data-bh-kind="all">ሁሉም</button>
+          <button type="button" class="bh-kind-btn" data-bh-kind="fast">አጽዋማት</button>
+          <button type="button" class="bh-kind-btn" data-bh-kind="feast">በዓላት</button>
+        </div>
+      </div>
+      <div id="bahreMovableTableWrap" class="bahre-table-wrap"></div>
+    </section>
+
+    <footer class="app-footer">
+      Developed by <strong>Habtamu Eshete</strong> • ID: <strong>00666/17</strong> • Section: <strong>2</strong> • Logo: <code>ethio.png</code>
+    </footer>
+  </main>
+
+  <!-- Settings Modal (Contains ALL requested controls) -->
+  <div id="settingsModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card settings-card">
+      <div class="modal-header">
+        <h3 id="settingsTitle">⚙ ሴቲንግ (All Settings)</h3>
+        <button id="closeSettingsBtn" type="button" class="close-btn" aria-label="Close Settings">✕</button>
+      </div>
+
+      <div class="settings-section">
+        <h4>1. ብሩህነት — ድምቅ &amp; ፈዘዝ ያለ (Brightness: Bright &amp; Soft Dim)</h4>
+        <div class="brightness-row">
+          <span id="settingsBrightnessLabel">78%</span>
+          <input type="range" id="settingsBrightnessRange" min="35" max="125" value="78" />
+        </div>
+        <div class="demo-settings-btns">
+          <button type="button" id="settingsSoftDimBtn" class="tiny-btn">ፈዘዝ (Soft Dim 70%)</button>
+          <button type="button" id="settingsBrightBtn" class="tiny-btn">ድምቅ (Bright 115%)</button>
+          <button type="button" id="settingsResetBrightBtn" class="tiny-btn">ዳግም (78%)</button>
+        </div>
+        <div class="setting-row" style="margin-top: 0.5rem;">
+          <span>ለስላሳ/ፈዘዝ ቀለም ማለስለሻ (Soft Eye Tint)</span>
+          <button id="softTintToggleBtn" type="button" class="toggle-btn active">On</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h4>2. የቋንቋ ምርጫ (Ethiopian Languages &amp; English)</h4>
+        <select id="settingsLangSelect" aria-label="Settings Ethiopian Languages" style="width: 100%;"></select>
+      </div>
+
+      <div class="settings-section">
+        <h4>3. ሰዓት &amp; የአየር ሁኔታ (Time &amp; Offline Weather)</h4>
+        <p id="settingsLiveClockText" class="demo-status-text">ሰዓት፡ --:--:--</p>
+        <div class="weather-row">
+          <select id="settingsWeatherCitySelect" aria-label="Settings Weather City">
+            <option value="Gondar">ጎንደር (Gondar)</option>
+            <option value="Addis Ababa">አዲስ አበባ (Addis Ababa)</option>
+            <option value="Bahir Dar">ባሕር ዳር (Bahir Dar)</option>
+            <option value="Mekelle">መቀሌ (Mekelle)</option>
+            <option value="Hawassa">ሐዋሳ (Hawassa)</option>
+            <option value="Dire Dawa">ድሬዳዋ (Dire Dawa)</option>
+            <option value="Jimma">ጅማ (Jimma)</option>
+            <option value="Arba Minch">አርባ ምንጭ (Arba Minch)</option>
+            <option value="Jijiga">ጅጅጋ (Jijiga)</option>
+            <option value="Assosa">አሶሳ (Assosa)</option>
+          </select>
+          <button type="button" id="settingsRefreshWeatherBtn" class="tiny-btn">↻ አድስ</button>
+        </div>
+        <p id="settingsWeatherSummary" class="demo-status-text" style="margin-top: 0.4rem;">--</p>
+      </div>
+
+      <div class="settings-section">
+        <h4>4. የዕድሜ ማስያ (Age Calculator in Settings)</h4>
+        <div class="age-inputs">
+          <input type="number" id="settingsBirthYear" min="1900" max="2030" placeholder="ዓ.ም" />
+          <select id="settingsBirthMonth"></select>
+          <input type="number" id="settingsBirthDay" min="1" max="30" placeholder="ቀን" />
+          <button type="button" id="settingsCalcAgeBtn" class="today-btn tiny-btn">አስላ</button>
+        </div>
+        <p id="settingsAgeOutput" class="demo-status-text" style="margin-top: 0.45rem;">የትውልድ ቀን አስገብተው «አስላ» ይጫኑ።</p>
+      </div>
+
+      <div class="settings-section">
+        <h4>5. የበዓላት ማጣሪያ &amp; ቁጥሮች (Holidays &amp; Geez Numerals)</h4>
+        <div class="filter-group" role="group" aria-label="Holiday Filter">
+          <button type="button" class="filter-btn active" data-filter="all">ሁሉም</button>
+          <button type="button" class="filter-btn" data-filter="christian">ክርስትና</button>
+          <button type="button" class="filter-btn" data-filter="muslim">ሙስሊም</button>
+        </div>
+        <div class="setting-row" style="margin-top: 0.6rem;">
+          <span>የግእዝ ቁጥሮች (፩, ፪, ፫...)</span>
+          <button id="geezToggleBtn" type="button" class="toggle-btn">Off</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h4>6. የክፍሎች ታይነት &amp; አርማ (Sections &amp; ethio.png)</h4>
+        <div class="setting-row">
+          <span>የአጽዋማትና የበዓላት ዝርዝር</span>
+          <button id="bahreToggleBtn" type="button" class="toggle-btn active">Shown</button>
+        </div>
+        <div class="setting-row">
+          <span>የቀን መቀየሪያ (Date Converter)</span>
+          <button id="converterToggleBtn" type="button" class="toggle-btn active">Shown</button>
+        </div>
+        <div class="demo-settings-btns" style="margin-top: 0.5rem;">
+          <button type="button" id="downloadEthioPngBtn" class="tiny-btn">⬇ ethio.png አውርድ</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h4>7. የዲሞ ተግባር &amp; ማስታወሻ አስተዳደር</h4>
+        <p id="demoRunStatus" class="demo-status-text">
+          Developer: Habtamu Eshete • ID: 00666/17 • Section: 2 • Offline Ready
+        </p>
+        <div class="demo-settings-btns">
+          <button id="runDemoTourBtn" type="button" class="today-btn">▶ ዲሞ አስመስል (Run Demo)</button>
+          <button id="showSplashFromSettingsBtn" type="button">የዲሞ መግቢያ አሳይ</button>
+        </div>
+        <div class="setting-row" style="margin-top: 0.65rem;">
+          <span id="notesCountLabel">የተቀመጡ ማስታወሻዎች: 0</span>
+          <button id="clearAllNotesBtn" type="button" class="danger-btn">ሁሉንም አጥፋ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day Details & Note Modal -->
+  <div id="dayModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="modalDateTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalDateTitle">ቀን ዝርዝር</h3>
+        <button id="closeModalBtn" type="button" class="close-btn" aria-label="Close">✕</button>
+      </div>
+      <p id="modalSubInfo" class="modal-sub"></p>
+      <div id="modalHolidays" class="modal-holidays"></div>
+
+      <label for="dayNoteInput" class="note-label">የዚህ ቀን ማስታወሻ (Personal Note):</label>
+      <textarea id="dayNoteInput" rows="3" placeholder="ስለዚህ ቀን ማስታወሻ እዚህ ጻፍ..."></textarea>
+
+      <div class="modal-actions">
+        <button id="clearNoteBtn" type="button" class="danger-btn">አጥፋ</button>
+        <button id="saveNoteBtn" type="button" class="today-btn">አስቀምጥ (Save)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
